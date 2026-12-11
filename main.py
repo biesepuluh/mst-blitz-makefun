@@ -29,9 +29,14 @@ def solve(inp, outp):
     elif m < n - 1:
         ans = -1
     else:
-        it = map(int, data.split())
-        next(it)
-        next(it)
+        # Tokenise only the body: the header integers are already parsed.
+        # (A file with no newline at all keeps the full token stream.)
+        if nl >= 0:
+            it = map(int, data[nl + 1:].split())
+        else:
+            it = map(int, data.split())
+            next(it)
+            next(it)
 
         buckets = [[] for _ in range(64)]
         apps = [b.append for b in buckets]
@@ -44,11 +49,9 @@ def solve(inp, outp):
         total = 0
         taken = 0
         need = n - 1
-        done = False
         for b in buckets:
-            if done:
-                break
-            b.sort()
+            if len(b) > 1:
+                b.sort()
             for e in b:
                 u = e >> 16 & 65535
                 v = e & 65535
@@ -68,12 +71,13 @@ def solve(inp, outp):
                     total += e >> 32
                     taken += 1
                     if taken == need:
-                        done = True
                         break
+            if taken == need:
+                break
         ans = total if taken == need else -1
 
     with open(outp, "w") as f:
-        f.write(str(ans))
+        f.write(str(ans) + "\n")
 
 
 if len(sys.argv) > 2:
